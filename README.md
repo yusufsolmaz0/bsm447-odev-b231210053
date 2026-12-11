@@ -7,8 +7,6 @@
 - **APK Bağlantısı:** 
 - **Ekran Kaydı (en fazla 1 dk):** 
 - **Ekran Görüntüleri:** Liste, Detay, Kaydedilenler
-- <img width="120" height="256" alt="WhatsApp Image 2026-12-11 at 12 44 33 (2)" src="https://github.com/user-attachments/assets/680af8dc-bcc4-44c6-b77f-df5175a249dd" />
-<img width="120" height="256" alt="WhatsApp Image 2026-12-11 at 12 44 33 (1)" src="https://github.com/user-attachments/assets/da9bad42-5dda-4432-a49f-9c853c2d3182" />
-<img width="120" height="256" alt="WhatsApp Image 2026-12-11 at 12 44 33" src="https://github.com/user-attachments/assets/24eaeabf-f6f8-4164-8e91-efefa2af694e" />
+- <img width="120" height="256" alt="WhatsApp Image 2026-12-11 at 12 44 33 (2)" src="https://github.com/user-attachments/assets/680af8dc-bcc4-44c6-b77f-df5175a249dd" /><img width="120" height="256" alt="WhatsApp Image 2026-12-11 at 12 44 33 (1)" src="https://github.com/user-attachments/assets/da9bad42-5dda-4432-a49f-9c853c2d3182" /><img width="120" height="256" alt="WhatsApp Image 2026-12-11 at 12 44 33" src="https://github.com/user-attachments/assets/24eaeabf-f6f8-4164-8e91-efefa2af694e" />
 
 ```[cite: 1, 3, 13]
