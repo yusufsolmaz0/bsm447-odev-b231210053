@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -10,8 +10,16 @@ import {
   ActivityIndicator,
 } from "react-native";
 
-const INITIAL_URL =
+const BASE_ALIEN_URL =
   "https://rickandmortyapi.com/api/character?species=Alien";
+
+function buildApiUrl(query) {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return BASE_ALIEN_URL;
+  }
+  return `${BASE_ALIEN_URL}&name=${encodeURIComponent(trimmed)}`;
+}
 
 function getStatusColor(status) {
   if (status === "Alive") return "#16a34a";
@@ -25,10 +33,18 @@ export default function ListScreen({ navigation }) {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  async function fetchCharacters(url, isLoadMore = false) {
+  const activeRequestId = useRef(0);
+  const isSearching = search.trim().length > 0;
+
+  async function fetchCharacters(url, isLoadMore = false, allowPagination = true) {
     if (!url) return;
+
+    const requestId = ++activeRequestId.current;
+
     try {
+      setErrorMessage("");
       if (isLoadMore) {
         setLoadingMore(true);
       } else {
@@ -36,7 +52,19 @@ export default function ListScreen({ navigation }) {
       }
 
       const response = await fetch(url);
+      if (requestId !== activeRequestId.current) return;
+
       const data = await response.json();
+      if (requestId !== activeRequestId.current) return;
+
+      if (!response.ok || data.error) {
+        if (!isLoadMore) {
+          setCharacters([]);
+        }
+        setNextUrl(null);
+        return;
+      }
+
       const incoming = Array.isArray(data.results) ? data.results : [];
 
       if (isLoadMore) {
@@ -49,27 +77,35 @@ export default function ListScreen({ navigation }) {
         setCharacters(incoming);
       }
 
-      setNextUrl(data.info?.next || null);
+      setNextUrl(allowPagination ? data.info?.next || null : null);
     } catch (error) {
+      if (requestId !== activeRequestId.current) return;
       console.error("Veri çekme hatası:", error);
+      if (!isLoadMore) {
+        setCharacters([]);
+      }
+      setNextUrl(null);
+      setErrorMessage("Veriler yüklenirken bir hata oluştu.");
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (requestId === activeRequestId.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }
 
   useEffect(() => {
-    fetchCharacters(INITIAL_URL, false);
-  }, []);
+    const trimmed = search.trim();
+    const timer = setTimeout(() => {
+      fetchCharacters(buildApiUrl(trimmed), false, trimmed.length === 0);
+    }, 300);
 
-  const normalizedQuery = search.trim().toLowerCase();
-  const filteredCharacters = characters.filter((item) =>
-    item.name.toLowerCase().includes(normalizedQuery)
-  );
+    return () => clearTimeout(timer);
+  }, [search]);
 
   function handleLoadMore() {
-    if (nextUrl && !loadingMore && !loading && !normalizedQuery) {
-      fetchCharacters(nextUrl, true);
+    if (!isSearching && nextUrl && !loadingMore && !loading) {
+      fetchCharacters(nextUrl, true, true);
     }
   }
 
@@ -83,17 +119,21 @@ export default function ListScreen({ navigation }) {
         autoCorrect={false}
       />
 
-      <Text style={styles.countText}>{filteredCharacters.length} kayıt</Text>
+      <Text style={styles.countText}>{characters.length} kayıt</Text>
+
+      {errorMessage ? (
+        <Text style={styles.errorText}>{errorMessage}</Text>
+      ) : null}
 
       {loading ? (
         <View style={styles.centerBox}>
           <ActivityIndicator size="large" />
         </View>
-      ) : filteredCharacters.length === 0 ? (
+      ) : characters.length === 0 ? (
         <Text style={styles.emptyText}>Sonuç bulunamadı</Text>
       ) : (
         <FlatList
-          data={filteredCharacters}
+          data={characters}
           keyExtractor={(item) => String(item.id)}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.4}
@@ -148,6 +188,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     fontWeight: "600",
     color: "#334155",
+  },
+  errorText: {
+    marginBottom: 8,
+    color: "#dc2626",
+    fontWeight: "600",
   },
   centerBox: {
     flex: 1,
